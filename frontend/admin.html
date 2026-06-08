@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helios Leads Portal</title>
+  <style>
+    :root {
+      --bg: #eef6f9;
+      --surface: #ffffff;
+      --border: rgba(15, 23, 42, .18);
+      --text: #07101f;
+      --muted: #33475b;
+      --green: #18a957;
+      --cyan: #128ec2;
+      --red: #e5485f;
+      --shadow: 0 18px 60px rgba(15,23,42,.16);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--text); line-height: 1.55;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(24,169,87,.12), transparent 24rem),
+        radial-gradient(circle at 88% 12%, rgba(18,142,194,.12), transparent 24rem),
+        var(--bg);
+    }
+    main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0; }
+    header { display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 4rem); line-height: 1; letter-spacing: -.04em; }
+    p { margin: 8px 0 0; color: var(--muted); font-weight: 500; }
+    .panel {
+      border: 1px solid var(--border); border-radius: 24px; background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow); padding: 24px;
+    }
+    .toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 18px; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .login-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 12px; margin-bottom: 18px; }
+    label { display: block; color: var(--text); font-size: .9rem; font-weight: 700; margin-bottom: 6px; }
+    input {
+      width: 100%; min-height: 46px; border: 1px solid rgba(15,23,42,.24); border-radius: 12px;
+      padding: 10px 12px; font: inherit; background: #ffffff; color: var(--text);
+    }
+    button {
+      align-self: end; min-height: 44px; border: 0; border-radius: 999px; padding: 0 18px;
+      color: white; font-weight: 700; background: linear-gradient(135deg, var(--green), var(--cyan));
+      cursor: pointer;
+    }
+    .portal-link {
+      display: inline-flex; align-items: center; gap: 9px; min-height: 44px; border-radius: 999px;
+      padding: 0 17px; color: #ffffff;
+      background: linear-gradient(135deg, #176f43, var(--green));
+      box-shadow: 0 14px 34px rgba(24, 169, 87, .22);
+      font-weight: 800; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .portal-link:hover { transform: translateY(-1px); box-shadow: 0 18px 42px rgba(24, 169, 87, .30); }
+    .portal-link:focus-visible { outline: 3px solid rgba(24, 169, 87, .24); outline-offset: 3px; }
+    .portal-link-icon {
+      width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+      background: rgba(255,255,255,.18);
+    }
+    .secondary-button { color: var(--text); background: #dfeef3; border: 1px solid rgba(15,23,42,.10); }
+    button:disabled { opacity: .65; cursor: wait; }
+    .status { min-height: 24px; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+    .status.error { color: var(--red); }
+    .table-wrap { overflow-x: auto; border: 1px solid rgba(15,23,42,.18); border-radius: 16px; background: #ffffff; }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    th, td { padding: 14px 12px; border-bottom: 1px solid rgba(15,23,42,.14); text-align: left; vertical-align: top; }
+    th { color: var(--text); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; background: #eaf4f7; }
+    td { color: #142235; font-size: .94rem; }
+    td a { color: #0b78a8; font-weight: 700; }
+    tbody tr:hover { background: #f5fbfd; }
+    tr:last-child td { border-bottom: 0; }
+    .lead-cards { display: none; }
+    .lead-card {
+      border-bottom: 1px solid rgba(15,23,42,.12);
+      padding: 16px;
+    }
+    .lead-card:last-child { border-bottom: 0; }
+    .lead-card-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .lead-card strong { display: block; color: var(--text); }
+    .lead-card a { color: #0b78a8; font-weight: 700; word-break: break-word; }
+    .lead-meta {
+      display: grid; gap: 8px; margin-top: 12px;
+      color: var(--muted); font-size: .92rem;
+    }
+    .lead-meta span { display: block; color: #64748b; font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+    .empty { padding: 32px; color: var(--muted); text-align: center; font-weight: 600; }
+    .hidden { display: none; }
+    .user-pill {
+      color: var(--text); font-size: .9rem; font-weight: 700;
+      background: #eef7f3; border: 1px solid rgba(24,169,87,.18);
+      border-radius: 999px; padding: 9px 12px;
+    }
+
+    @media (max-width: 680px) {
+      header, .toolbar, .login-form { grid-template-columns: 1fr; display: grid; align-items: stretch; }
+      .hidden { display: none; }
+      main { width: min(100% - 24px, 1120px); padding: 28px 0; }
+      .panel { padding: 16px; border-radius: 18px; }
+      .toolbar-actions { display: grid; grid-template-columns: 1fr; justify-content: stretch; }
+      .toolbar-actions button, .portal-link { width: 100%; justify-content: center; }
+      .user-pill { border-radius: 14px; overflow-wrap: anywhere; }
+      .table-wrap table { display: none; }
+      .lead-cards { display: block; }
+      .table-wrap { overflow-x: hidden; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Customer Leads</h1>
+        <p>View recent Helios contact form submissions.</p>
+      </div>
+      <a href="/" aria-label="Back to website">Back to site</a>
+    </header>
+
+    <section class="panel">
+      <form class="login-form" id="loginForm">
+        <div>
+          <label for="adminEmail">Admin email</label>
+          <input id="adminEmail" name="email" type="email" autocomplete="email" placeholder="admin@example.com" required />
+        </div>
+        <div>
+          <label for="adminPassword">Password</label>
+          <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Password" required />
+        </div>
+        <button id="loginButton" type="submit">Log in</button>
+      </form>
+
+      <div class="toolbar hidden" id="adminToolbar">
+        <div class="user-pill" id="userPill"></div>
+        <div class="toolbar-actions">
+          <a class="portal-link" href="https://docs.google.com/spreadsheets/d/1-2aL7EgfmnMWNP-ftkECdXA6T8FR_uCxo3aRVhpUNk8/edit?gid=0#gid=0" target="_blank" rel="noopener">
+            <span class="portal-link-icon" aria-hidden="true">▦</span>
+            Potential Customers
+          </a>
+          <button id="loadLeads" type="button">Refresh leads</button>
+          <button class="secondary-button" id="logoutButton" type="button">Log out</button>
+        </div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="table-wrap" id="tableWrap">
+        <div class="empty">Log in to load leads.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginButton = document.getElementById('loginButton');
+    const adminToolbar = document.getElementById('adminToolbar');
+    const loadButton = document.getElementById('loadLeads');
+    const logoutButton = document.getElementById('logoutButton');
+    const userPill = document.getElementById('userPill');
+    const statusEl = document.getElementById('status');
+    const tableWrap = document.getElementById('tableWrap');
+    const apiHeaders = { 'ngrok-skip-browser-warning': 'true' };
+    const jsonHeaders = { ...apiHeaders, 'Content-Type': 'application/json' };
+    let currentUser = null;
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function formatDate(value) {
+      return new Intl.DateTimeFormat('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      }).format(new Date(value));
+    }
+
+    function renderLeads(leads) {
+      if (!leads.length) {
+        tableWrap.innerHTML = '<div class="empty">No leads found yet.</div>';
+        return;
+      }
+
+      const rows = leads.map(lead => `
+        <tr>
+          <td>${escapeHtml(lead.id)}</td>
+          <td>${escapeHtml(lead.name)}</td>
+          <td><a href="mailto:${escapeHtml(lead.email)}">${escapeHtml(lead.email)}</a></td>
+          <td>${escapeHtml(lead.portfolio)}</td>
+          <td>${escapeHtml(lead.message || '-')}</td>
+          <td>${escapeHtml(formatDate(lead.created_at))}</td>
+        </tr>
+      `).join('');
+
+      const cards = leads.map(lead => `
+        <article class="lead-card">
+          <div class="lead-card-head">
+            <div>
+              <strong>${escapeHtml(lead.name)}</strong>
+              <a href="mailto:${escapeHtml(lead.email)}">${escapeHtml(lead.email)}</a>
+            </div>
+            <strong>#${escapeHtml(lead.id)}</strong>
+          </div>
+          <div class="lead-meta">
+            <div><span>Portfolio</span>${escapeHtml(lead.portfolio)}</div>
+            <div><span>Message</span>${escapeHtml(lead.message || '-')}</div>
+            <div><span>Submitted</span>${escapeHtml(formatDate(lead.created_at))}</div>
+          </div>
+        </article>
+      `).join('');
+
+      tableWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Portfolio</th>
+              <th>Message</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="lead-cards">${cards}</div>
+      `;
+    }
+
+    function setStatus(message, isError = false) {
+      statusEl.className = isError ? 'status error' : 'status';
+      statusEl.textContent = message;
+    }
+
+    function renderAuthState() {
+      const isLoggedIn = Boolean(currentUser);
+      loginForm.classList.toggle('hidden', isLoggedIn);
+      adminToolbar.classList.toggle('hidden', !isLoggedIn);
+      userPill.textContent = isLoggedIn ? `Signed in as ${currentUser.name} (${currentUser.email})` : '';
+
+      if (!isLoggedIn) {
+        tableWrap.innerHTML = '<div class="empty">Log in to load leads.</div>';
+      }
+    }
+
+    async function checkSession() {
+      const response = await fetch('/api/admin/me', { headers: apiHeaders });
+      const data = await response.json();
+      currentUser = data.user;
+      renderAuthState();
+
+      if (currentUser) {
+        await loadLeads();
+      }
+    }
+
+    async function login(event) {
+      event.preventDefault();
+      loginButton.disabled = true;
+      setStatus('Logging in...');
+
+      try {
+        const formData = new FormData(loginForm);
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: jsonHeaders,
+          body: JSON.stringify(Object.fromEntries(formData.entries()))
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Unable to log in.');
+        }
+
+        currentUser = data.user;
+        loginForm.reset();
+        renderAuthState();
+        await loadLeads();
+      } catch (error) {
+        setStatus(error.message, true);
+      } finally {
+        loginButton.disabled = false;
+      }
+    }
+
+    async function logout() {
+      await fetch('/api/admin/logout', { method: 'POST', headers: apiHeaders });
+      currentUser = null;
+      renderAuthState();
+      setStatus('Logged out.');
+    }
+
+    async function loadLeads() {
+      loadButton.disabled = true;
+      setStatus('Loading leads...');
+
+      try {
+        const response = await fetch('/api/admin/leads', { headers: apiHeaders });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Unable to load leads.');
+        }
+
+        renderLeads(data.leads);
+        setStatus(`${data.leads.length} lead${data.leads.length === 1 ? '' : 's'} loaded.`);
+      } catch (error) {
+        setStatus(error.message, true);
+      } finally {
+        loadButton.disabled = false;
+      }
+    }
+
+    loginForm.addEventListener('submit', login);
+    loadButton.addEventListener('click', loadLeads);
+    logoutButton.addEventListener('click', logout);
+    checkSession();
+  </script>
+</body>
+</html>
